@@ -273,3 +273,28 @@ for feature, weight in sorted(
 ):
     print(f"{feature}: {weight:.4f}")
 shap.summary_plot(shap_class1, X)
+---------------------------------------------------------------------
+!pip install kagglehub shap
+
+import kagglehub
+import os
+import pandas as pd
+import shap
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.preprocessing import LabelEncoder
+
+path = kagglehub.dataset_download("yasserh/breast-cancer-dataset")
+data = pd.read_csv(os.path.join(path, "breast-cancer.csv"))
+
+X = data.drop('diagnosis', axis=1)
+y = LabelEncoder().fit_transform(data['diagnosis'])
+
+model = RandomForestClassifier(random_state=0).fit(X, y)
+
+explainer = shap.TreeExplainer(model)
+shap_vals = explainer.shap_values(X)[1]
+
+importance = abs(shap_vals).mean(axis=0)
+
+for f, w in sorted(zip(X.columns, importance), key=lambda x: -x[1]):
+    print(f"{f}: {w:.4f}")
